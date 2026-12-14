@@ -21,3 +21,7 @@ Bursa Büyükşehir Belediyesi okul sokakları çalışmaları için sade bir ku
 Bu sürüm görüntüleme amaçlı başlangıç ekranıdır. Durumları web sayfasından doğrudan düzenleyip kalıcı kaydetme özelliği henüz kurulmamıştır; güncellemeler şimdilik proje dosyaları üzerinden yapılabilir.
 
 Depo private olarak oluşturulmuştur. Private depo tek başına yayınlanan web sayfasının da erişimini koruduğu anlamına gelmez. GitHub Pages ile yayınlamadan önce kurum içi erişim gereksinimi ve GitHub planındaki erişim denetimleri doğrulanmalıdır.
+
+
+## Mobil uyumluluk
+Arayüz iPhone 13 dahil küçük ekranlı telefonlarda ve masaüstünde görüntülenecek şekilde uyarlanmıştır.
