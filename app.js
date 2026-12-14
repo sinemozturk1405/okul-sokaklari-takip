@@ -46,7 +46,7 @@ function loadState(){
     const schools=clone(defaultSchools).map(base=>{
       const savedSchool=parsed.schools.find(s=>s.id===base.id);
       return savedSchool
-        ? {...base,...savedSchool,statuses:{...(initialStatuses[base.id]||{}),"trafik-levhalari":true,"qr-animasyon":false,...(savedSchool.statuses&&typeof savedSchool.statuses==="object"?savedSchool.statuses:{})}}
+        ? {...base,...savedSchool,statuses:{...(savedSchool.statuses&&typeof savedSchool.statuses==="object"?savedSchool.statuses:{}),...(initialStatuses[base.id]||{}),"trafik-levhalari":true,"qr-animasyon":false}}
         : {...base,statuses:{...(initialStatuses[base.id]||{}),"trafik-levhalari":true,"qr-animasyon":false}};
     });
     parsed.schools.filter(s=>!defaultSchools.some(base=>base.id===s.id)).forEach(s=>schools.push({...s,statuses:{...(s.statuses||{}),"trafik-levhalari":true,"qr-animasyon":false}}));
