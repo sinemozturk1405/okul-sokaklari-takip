@@ -1,179 +1,217 @@
-const STORAGE_KEY="sokaklar-okul-takip-v1";
+const SUPABASE_URL="https://vqjlqzlkhinmkeustyxm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_3by-IXZxADpaAYlUBfcTdw_6cFa_Z1I";
+const TABLE_NAME="school_tracker_state";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 const defaultStages=[
-  {id:"saha-olcumu",name:"Harita Ölçümü",unit:"Harita Şube Müdürlüğü"},
-  {id:"model-cekim",name:"CBS Modelleme / Fotoğraflama",unit:"CBS Şube Müdürlüğü"},
-  {id:"tasarim",name:"Ulaşım Planı",unit:"Ulaşım Planlama Müdürlüğü"},
-  {id:"saha-duzenlemesi",name:"Tasarımın Sahaya Adaptasyonu",unit:"Etüt Proje / Kentsel Tasarım / Park ve Bahçeler"},
-  {id:"bordur-cevre",name:"Yol ve Bordür Eksikleri",unit:"Yol Bakım ve Onarım / Yol Yapım"},
-  {id:"boyama-uygulama",name:"Boyama / Saha Uygulaması",unit:"Kent Estetiği Şube Müdürlüğü"},
-  {id:"trafik-levhalari",name:"Trafik Levhaları",unit:"Trafik Şube Müdürlüğü"},
-  {id:"trafik-duzenlemesi",name:"Trafik Düzenlemesi",unit:"UKOME / Trafik Zabıta"},
-  {id:"qr-animasyon",name:"QR Kod / Animasyon Videosu",unit:"Akıllı Şehircilik Şube Müdürlüğü"}
+  {id:"saha-olcumu",name:"Saha Ölçümü",unit:"Harita Şb."},
+  {id:"model-cekim",name:"Model Çekimi",unit:"CBS Md."},
+  {id:"tasarim",name:"Tasarım",unit:"Etüt Proje / Kentsel Tasarım"},
+  {id:"saha-duzenlemesi",name:"Saha Düzenlemesi",unit:"Yol İşleri"},
+  {id:"bordur-cevre",name:"Bordür / Çevre Düzen.",unit:"Kent Estetiği"},
+  {id:"boyama-uygulama",name:"Boyama / Uygulama",unit:"Park Bahçeler"}
 ];
-
 const defaultSchools=[
-  {id:"school-1",district:"OSMANGAZİ",name:"Güner Rubacı İlkokulu",neighborhood:"Yenibağlar Mahallesi"},
-  {id:"school-2",district:"YILDIRIM",name:"Gülhanım Karasu İlkokulu ve Mahmud Celaleddin Ökten Ortaokulu",neighborhood:"Çınarönü Mahallesi"},
-  {id:"school-3",district:"NİLÜFER",name:"Şehit Faik Gökçen İlkokulu",neighborhood:"Üçevler Mahallesi"},
-  {id:"school-4",district:"GEMLİK",name:"Atatürk İlkokulu",neighborhood:"Balıkpazarı Mahallesi"},
-  {id:"school-5",district:"KESTEL",name:"Atatürk İlkokulu",neighborhood:"Vanimehmet Mahallesi"},
-  {id:"school-6",district:"İNEGÖL",name:"Ertuğrulgazi İlkokul / Ortaokul ve Ertuğrul İmam Hatip Ortaokulu",neighborhood:"Yeni Mahalle"},
-  {id:"school-7",district:"GÜRSU",name:"İsabey Yüksel Bodur İlkokulu",neighborhood:"Yenidoğan Mahallesi"},
-  {id:"school-8",district:"MUDANYA",name:"12 Eylül İlkokulu",neighborhood:"Hasanbey Mahallesi"}
+  {id:"school-1",district:"OSMANGAZİ",name:"Güner Rubacı İlkokulu",neighborhood:"Yenibağlar Mahallesi",statuses:{}},
+  {id:"school-2",district:"YILDIRIM",name:"Gülhanım Karasu İlkokulu ve Mahmud Celaleddin Ökten Ortaokulu",neighborhood:"Çınarönü Mahallesi",statuses:{}},
+  {id:"school-3",district:"NİLÜFER",name:"Şehit Faik Gökçen İlkokulu",neighborhood:"Üçevler Mahallesi",statuses:{}},
+  {id:"school-4",district:"GEMLİK",name:"Atatürk İlkokulu",neighborhood:"Balıkpazarı Mahallesi",statuses:{}},
+  {id:"school-5",district:"KESTEL",name:"Atatürk İlkokulu",neighborhood:"Vanimehmet Mahallesi",statuses:{}},
+  {id:"school-6",district:"İNEGÖL",name:"Ertuğrulgazi İlkokul / Ortaokul ve Ertuğrul İmam Hatip Ortaokulu",neighborhood:"Yeni Mahalle",statuses:{}},
+  {id:"school-7",district:"GÜRSU",name:"Yüksel Bodur İlkokulu",neighborhood:"Yenidoğan Mahallesi",statuses:{}},
+  {id:"school-8",district:"MUDANYA",name:"12 Eylül İlkokulu",neighborhood:"Hasanbey Mahallesi",statuses:{}}
 ];
-
+let state={schools:clone(defaultSchools),stages:clone(defaultStages)};
+let currentSession=null;
+let dbReady=false;
+let saving=false;
+let channel=null;
 function clone(value){return JSON.parse(JSON.stringify(value))}
-function loadState(){
-  const initialStatuses={
-    "school-1":{"saha-olcumu":true,"model-cekim":true,"tasarim":true,"saha-duzenlemesi":false,"bordur-cevre":false,"boyama-uygulama":false,"trafik-levhalari":true,"trafik-duzenlemesi":false,"qr-animasyon":false},
-    "school-5":{"saha-olcumu":true,"model-cekim":true,"tasarim":true,"saha-duzenlemesi":true,"bordur-cevre":true,"boyama-uygulama":true,"trafik-levhalari":true,"trafik-duzenlemesi":false,"qr-animasyon":false},
-    "school-7":{"saha-olcumu":true,"model-cekim":false,"tasarim":false,"saha-duzenlemesi":false,"bordur-cevre":false,"boyama-uygulama":false,"trafik-levhalari":true,"trafik-duzenlemesi":true,"qr-animasyon":false}
+function makeId(prefix){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)}
+function safe(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function note(message,isError=false){
+  const el=document.getElementById("saveNote");
+  el.textContent=message;
+  el.classList.toggle("save-error",isError);
+}
+function canEdit(){return Boolean(currentSession&&dbReady&&!saving)}
+function normalized(data){
+  if(!data||!Array.isArray(data.schools)||!Array.isArray(data.stages))throw new Error("Veri biçimi geçersiz.");
+  return {
+    schools:data.schools.map(s=>({...s,statuses:s.statuses&&typeof s.statuses==="object"?s.statuses:{}})),
+    stages:data.stages.map(s=>({...s}))
   };
-  try{
-    const saved=localStorage.getItem(STORAGE_KEY);
-    if(!saved){
-      const schools=clone(defaultSchools).map(s=>({...s,statuses:{...(initialStatuses[s.id]||{}),...(s.id==="school-1"?{}:{}),...(s.id==="school-5"?{}:{}),...(s.id==="school-7"?{}:{}),"trafik-levhalari":true,"qr-animasyon":false}}));
-      return {schools,stages:clone(defaultStages)};
-    }
-    const parsed=JSON.parse(saved);
-    if(!Array.isArray(parsed.schools)||!Array.isArray(parsed.stages))throw new Error("Kayıt biçimi geçersiz");
-    const stages=clone(defaultStages).map(base=>{
-      const savedStage=parsed.stages.find(s=>s.id===base.id);
-      return savedStage?{...base,...savedStage}:base;
-    });
-    parsed.stages.forEach(stage=>{if(!stages.some(s=>s.id===stage.id))stages.push(stage);});
-    const schools=clone(defaultSchools).map(base=>{
-      const savedSchool=parsed.schools.find(s=>s.id===base.id);
-      return savedSchool
-        ? {...base,...savedSchool,statuses:{...(savedSchool.statuses&&typeof savedSchool.statuses==="object"?savedSchool.statuses:{}),...(initialStatuses[base.id]||{}),"trafik-levhalari":true,"qr-animasyon":false}}
-        : {...base,statuses:{...(initialStatuses[base.id]||{}),"trafik-levhalari":true,"qr-animasyon":false}};
-    });
-    parsed.schools.filter(s=>!defaultSchools.some(base=>base.id===s.id)).forEach(s=>schools.push({...s,statuses:{...(s.statuses||{}),"trafik-levhalari":true,"qr-animasyon":false}}));
-    return {schools,stages};
-  }catch(error){
-    console.warn("Kayıtlar okunamadı; başlangıç listesi yüklendi.",error);
-    return {schools:clone(defaultSchools).map(s=>({...s,statuses:{...(initialStatuses[s.id]||{}),"trafik-levhalari":true,"qr-animasyon":false}})),stages:clone(defaultStages)};
-  }
 }
-const state=loadState();
-
-function makeId(prefix){
-  return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
-}
-function safe(value){
-  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function persist(){
-  const note=document.getElementById("saveNote");
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-    note.textContent="✓ Değişiklikler bu tarayıcıya kaydedildi.";
-    note.classList.remove("save-error");
-  }catch(error){
-    note.textContent="Bu tarayıcı kaydı desteklemiyor. Değişiklikler sayfa açıkken geçici kalabilir.";
-    note.classList.add("save-error");
-  }
+function updateAuthUI(){
+  const loggedIn=Boolean(currentSession);
+  document.getElementById("authForm").hidden=loggedIn;
+  document.getElementById("logoutButton").hidden=!loggedIn;
+  document.getElementById("authTitle").textContent=loggedIn?"Yetkili hesabıyla giriş yapıldı":"Ortak kayıt sistemi";
+  document.getElementById("authMessage").textContent=loggedIn
+    ?"Okul, süreç ve durum değişiklikleri ortak veritabanına kaydedilir."
+    :"Veriler herkese açıktır. Düzenleme yapmak için yetkili hesabınla giriş yap.";
+  document.getElementById("editorPanel").hidden=!canEdit();
+  document.getElementById("setupNote").hidden=dbReady;
+  render();
 }
 function completedCount(school){
   return state.stages.filter(stage=>school.statuses?.[stage.id]===true).length;
 }
-function makeToggle(school,stage,compact=false){
+function makeToggle(school,stage){
   const done=school.statuses?.[stage.id]===true;
-  return '<button type="button" class="stage-toggle '+(done?"is-done":"")+'" data-toggle-school="'+safe(school.id)+'" data-toggle-stage="'+safe(stage.id)+'" aria-pressed="'+done+'" aria-label="'+safe(school.name)+" – "+safe(stage.name)+(done?" tamamlandı, geri al":" tamamlandı olarak işaretle")+'">'+(done?"✓":"—")+'</button>';
+  return '<button type="button" class="stage-toggle '+(done?"is-done":"")+'" data-toggle-school="'+safe(school.id)+'" data-toggle-stage="'+safe(stage.id)+'" aria-pressed="'+done+'" '+(!canEdit()?"disabled":"")+' aria-label="'+safe(school.name)+" – "+safe(stage.name)+(done?" tamamlandı, geri al":" tamamlandı olarak işaretle")+'">'+(done?"✓":"—")+'</button>';
+}
+function removeButton(attr,id,label){
+  return '<button type="button" class="remove-button" '+attr+'="'+safe(id)+'" '+(!canEdit()?"disabled":"")+' aria-label="'+safe(label)+'" title="Sil">−</button>';
 }
 function renderHeader(){
-  const head=document.getElementById("tableHead");
   const stageHeaders=state.stages.map(stage=>
-    '<th><span>'+safe(stage.name)+'</span><small>('+safe(stage.unit)+')</small><div class="remove-stage"><button type="button" class="remove-button" data-remove-stage="'+safe(stage.id)+'" aria-label="'+safe(stage.name)+' sürecini sil" title="Süreci sil">−</button></div></th>'
+    '<th><span>'+safe(stage.name)+'</span><small>('+safe(stage.unit)+')</small><div class="remove-stage">'+removeButton("data-remove-stage",stage.id,stage.name+" sürecini sil")+'</div></th>'
   ).join("");
-  head.innerHTML=
+  document.getElementById("tableHead").innerHTML=
     '<tr class="group-row"><th rowspan="2" class="school-table-no">S.No</th><th rowspan="2" class="school-table-name">Okul Adı</th><th rowspan="2" class="school-table-neighborhood">Mahalle</th><th colspan="'+Math.max(state.stages.length,1)+'" class="process-group">Süreç / Sorumlu Birimler</th><th rowspan="2" class="school-table-general">Genel Durum</th><th rowspan="2" class="school-table-actions">Sil</th></tr>'+
-    '<tr class="stage-head-row">'+(stageHeaders||'<th>Henüz süreç eklenmedi</th>')+'</tr>';
+    '<tr class="stage-head-row">'+(stageHeaders||"<th>Henüz süreç eklenmedi</th>")+"</tr>";
 }
 function renderDesktop(){
   const tbody=document.getElementById("tableBody");
   tbody.innerHTML=state.schools.map((school,index)=>{
-    const cells=state.stages.map(stage=>
-      '<td>'+makeToggle(school,stage)+'</td>'
-    ).join("");
-    const count=completedCount(school);
-    const total=state.stages.length;
-    return '<tr class="school-row"><td>'+(index+1)+'</td><td class="school-name-cell">'+safe(school.district)+' – '+safe(school.name)+'</td><td>'+safe(school.neighborhood)+'</td>'+cells+'<td><span class="general-progress">'+count+' / '+total+' tamamlandı</span></td><td><button type="button" class="remove-button" data-remove-school="'+safe(school.id)+'" aria-label="'+safe(school.name)+' okulunu sil" title="Okulu sil">−</button></td></tr>';
+    const cells=state.stages.map(stage=>"<td>"+makeToggle(school,stage)+"</td>").join("");
+    return '<tr class="school-row"><td>'+(index+1)+'</td><td class="school-name-cell">'+safe(school.district)+" – "+safe(school.name)+'</td><td>'+safe(school.neighborhood)+'</td>'+cells+'<td><span class="general-progress">'+completedCount(school)+" / "+state.stages.length+' tamamlandı</span></td><td>'+removeButton("data-remove-school",school.id,school.name+" okulunu sil")+"</td></tr>";
   }).join("");
-  if(state.schools.length===0){
-    tbody.innerHTML='<tr><td colspan="'+(5+state.stages.length)+'" class="empty-cell">Henüz okul eklenmedi. “＋ Okul Ekle” alanını kullanabilirsin.</td></tr>';
-  }
+  if(!state.schools.length)tbody.innerHTML='<tr><td colspan="'+(5+state.stages.length)+'" class="empty-cell">Henüz okul eklenmedi.</td></tr>';
 }
 function renderMobile(){
-  const mobile=document.getElementById("mobileList");
-  mobile.innerHTML=state.schools.map((school,index)=>{
+  document.getElementById("mobileList").innerHTML=state.schools.map((school,index)=>{
     const stages=state.stages.map(stage=>
-      '<div class="mobile-stage">'+makeToggle(school,stage,true)+'<div class="mobile-stage-name">'+safe(stage.name)+'<span class="mobile-stage-unit">'+safe(stage.unit)+'</span></div></div>'
+      '<div class="mobile-stage">'+makeToggle(school,stage)+'<div class="mobile-stage-name">'+safe(stage.name)+'<span class="mobile-stage-unit">'+safe(stage.unit)+"</span></div></div>"
     ).join("");
-    const count=completedCount(school);
-    return '<article class="mobile-school-card"><header class="mobile-school-head"><span class="mobile-no">'+(index+1)+'</span><div><div class="mobile-school-name">'+safe(school.district)+' – '+safe(school.name)+'</div><div class="mobile-neighborhood">'+safe(school.neighborhood)+'</div></div><button type="button" class="remove-button" data-remove-school="'+safe(school.id)+'" aria-label="Okulu sil" title="Okulu sil">−</button></header><div class="mobile-progress">'+count+' / '+state.stages.length+' süreç tamamlandı</div><div class="mobile-stage-list">'+(stages||'<p>Henüz süreç eklenmedi.</p>')+'</div></article>';
+    return '<article class="mobile-school-card"><header class="mobile-school-head"><span class="mobile-no">'+(index+1)+'</span><div><div class="mobile-school-name">'+safe(school.district)+" – "+safe(school.name)+'</div><div class="mobile-neighborhood">'+safe(school.neighborhood)+'</div></div>'+removeButton("data-remove-school",school.id,school.name+" okulunu sil")+'</header><div class="mobile-progress">'+completedCount(school)+" / "+state.stages.length+' süreç tamamlandı</div><div class="mobile-stage-list">'+(stages||"<p>Henüz süreç eklenmedi.</p>")+"</div></article>";
   }).join("");
-  if(state.schools.length===0)mobile.innerHTML='<p class="empty-cell">Henüz okul eklenmedi. Yukarıdaki formdan okul ekleyebilirsin.</p>';
+  if(!state.schools.length)document.getElementById("mobileList").innerHTML='<p class="empty-cell">Henüz okul eklenmedi.</p>';
 }
-function render(){
-  renderHeader();
-  renderDesktop();
-  renderMobile();
+function render(){renderHeader();renderDesktop();renderMobile()}
+async function loadSharedState(){
+  dbReady=false;
+  updateAuthUI();
+  note("Ortak veriler yükleniyor…");
+  const {data,error}=await db.from(TABLE_NAME).select("data").eq("id",1).maybeSingle();
+  if(error){
+    note("Veritabanı henüz hazır değil veya bağlantı kurulamadı. Kurulum SQL dosyasını Supabase SQL Editor'de çalıştır.",true);
+    dbReady=false;updateAuthUI();return;
+  }
+  try{
+    if(data?.data)state=normalized(data.data);
+    else state={schools:clone(defaultSchools),stages:clone(defaultStages)};
+    dbReady=true;
+    note("✓ Ortak veritabanına bağlandı. Değişiklikler çevrim içi eşitlenir.");
+  }catch(error){
+    note("Veritabanındaki kayıt biçimi okunamadı: "+error.message,true);
+    dbReady=false;
+  }
+  updateAuthUI();
 }
-document.getElementById("schoolForm").addEventListener("submit",event=>{
+async function saveSharedState(){
+  if(!currentSession){note("Düzenlemek için yetkili hesabıyla giriş yap.",true);return false}
+  if(!dbReady){note("Veritabanı henüz hazır değil. Önce kurulum SQL dosyasını çalıştır.",true);return false}
+  saving=true;updateAuthUI();note("Değişiklikler ortak veritabanına kaydediliyor…");
+  const {error}=await db.from(TABLE_NAME).upsert({
+    id:1,data:state,updated_at:new Date().toISOString()
+  },{onConflict:"id"});
+  saving=false;
+  if(error){
+    note("Kayıt yapılamadı: "+error.message,true);
+    updateAuthUI();return false;
+  }
+  note("✓ Kaydedildi. Diğer cihazlarda da güncellenecek.");
+  updateAuthUI();return true;
+}
+async function initAuthAndData(){
+  const {data,error}=await db.auth.getSession();
+  if(error)note("Oturum kontrol edilemedi: "+error.message,true);
+  currentSession=data?.session||null;
+  updateAuthUI();
+  await loadSharedState();
+  if(channel)db.removeChannel(channel);
+  channel=db.channel("school-tracker-live")
+    .on("postgres_changes",{event:"*",schema:"public",table:TABLE_NAME},payload=>{
+      if(payload.new?.data){
+        try{
+          state=normalized(payload.new.data);
+          note("✓ Başka bir cihazdan gelen güncelleme alındı.");
+          render();
+        }catch(error){console.error("Canlı veri okunamadı",error)}
+      }
+    }).subscribe();
+}
+document.getElementById("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
+  const email=document.getElementById("emailInput").value.trim();
+  const password=document.getElementById("passwordInput").value;
+  const button=document.getElementById("loginButton");
+  button.disabled=true;button.textContent="Giriş yapılıyor…";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  button.disabled=false;button.textContent="Giriş Yap";
+  if(error){note("Giriş yapılamadı: "+error.message,true);return}
+  currentSession=data.session;
+  document.getElementById("passwordInput").value="";
+  await loadSharedState();
+  updateAuthUI();
+});
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+  const {error}=await db.auth.signOut();
+  if(error){note("Çıkış yapılamadı: "+error.message,true);return}
+  currentSession=null;updateAuthUI();note("Oturum kapatıldı.");
+});
+db.auth.onAuthStateChange((_event,session)=>{
+  currentSession=session;
+  updateAuthUI();
+});
+document.getElementById("schoolForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!canEdit())return;
   const district=document.getElementById("districtInput").value.trim();
   const name=document.getElementById("schoolNameInput").value.trim();
   const neighborhood=document.getElementById("neighborhoodInput").value.trim();
   if(!district||!name||!neighborhood)return;
-  state.schools.push({id:makeId("school"),district,name,neighborhood,statuses:{"trafik-levhalari":true,"qr-animasyon":false}});
-  event.target.reset();
-  persist();
-  render();
+  state.schools.push({id:makeId("school"),district,name,neighborhood,statuses:{}});
+  event.target.reset();render();await saveSharedState();
 });
-document.getElementById("stageForm").addEventListener("submit",event=>{
+document.getElementById("stageForm").addEventListener("submit",async event=>{
   event.preventDefault();
+  if(!canEdit())return;
   const name=document.getElementById("stageNameInput").value.trim();
   const unit=document.getElementById("stageUnitInput").value.trim();
   if(!name||!unit)return;
-  const id=makeId("stage");
-  state.stages.push({id,name,unit});
-  event.target.reset();
-  persist();
-  render();
+  state.stages.push({id:makeId("stage"),name,unit});
+  event.target.reset();render();await saveSharedState();
 });
-document.addEventListener("click",event=>{
+document.addEventListener("click",async event=>{
   const toggle=event.target.closest("[data-toggle-school]");
   if(toggle){
+    if(!canEdit())return;
     const school=state.schools.find(item=>item.id===toggle.dataset.toggleSchool);
     if(!school)return;
     if(!school.statuses)school.statuses={};
     const stageId=toggle.dataset.toggleStage;
     school.statuses[stageId]=school.statuses[stageId]!==true;
-    persist();
-    render();
-    return;
+    render();await saveSharedState();return;
   }
   const removeSchool=event.target.closest("[data-remove-school]");
   if(removeSchool){
+    if(!canEdit())return;
     const school=state.schools.find(item=>item.id===removeSchool.dataset.removeSchool);
-    if(!school)return;
-    if(!window.confirm('"'+school.name+'" okulunu listeden kaldırmak istiyor musun?'))return;
+    if(!school||!window.confirm('"'+school.name+'" okulunu listeden kaldırmak istiyor musun?'))return;
     state.schools=state.schools.filter(item=>item.id!==school.id);
-    persist();
-    render();
-    return;
+    render();await saveSharedState();return;
   }
   const removeStage=event.target.closest("[data-remove-stage]");
   if(removeStage){
+    if(!canEdit())return;
     const stage=state.stages.find(item=>item.id===removeStage.dataset.removeStage);
-    if(!stage)return;
-    if(!window.confirm('"'+stage.name+'" sürecini ve bu sütundaki işaretleri silmek istiyor musun?'))return;
+    if(!stage||!window.confirm('"'+stage.name+'" sürecini ve bu sütundaki işaretleri silmek istiyor musun?'))return;
     state.stages=state.stages.filter(item=>item.id!==stage.id);
-    state.schools.forEach(school=>{if(school.statuses)delete school.statuses[stage.id];});
-    persist();
-    render();
+    state.schools.forEach(school=>{if(school.statuses)delete school.statuses[stage.id]});
+    render();await saveSharedState();
   }
 });
-render();
+initAuthAndData();
