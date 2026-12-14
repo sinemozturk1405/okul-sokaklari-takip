@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#174f78">
   <title>Sokaklar Dönüşüyor Programı | Okul İş Takibi</title>
-  <link rel="stylesheet" href="style.css?v=20261214-6">
+  <link rel="stylesheet" href="style.css?v=20261214-8">
 </head>
 <body>
   <main class="page">
@@ -17,7 +17,23 @@
       </div>
     </header>
 
-    <section class="editor-panel" aria-label="Okul ve süreç düzenleme">
+    <section class="auth-panel" aria-label="Yetkili girişi">
+      <div class="auth-copy">
+        <strong id="authTitle">Ortak kayıt sistemi</strong>
+        <span id="authMessage">Okul ve süreç bilgileri herkese açıktır. Düzenleme yapmak için yetkili hesabınla giriş yap.</span>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label>E-posta<input id="emailInput" type="email" autocomplete="username" placeholder="E-posta adresi" required></label>
+        <label>Şifre<input id="passwordInput" type="password" autocomplete="current-password" placeholder="Şifre" required></label>
+        <button type="submit" class="login-button" id="loginButton">Giriş Yap</button>
+      </form>
+      <button type="button" class="logout-button" id="logoutButton" hidden>Çıkış Yap</button>
+    </section>
+
+    <p class="save-note" id="saveNote" role="status">Ortak veriler yükleniyor…</p>
+    <p class="setup-note" id="setupNote" hidden>Veritabanı henüz hazırlanmadı. Supabase SQL Editor bölümünde projedeki supabase-setup.sql dosyasını bir kez çalıştır.</p>
+
+    <section class="editor-panel" id="editorPanel" aria-label="Okul ve süreç düzenleme" hidden>
       <div class="editor-card">
         <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Okul Ekle</h2><p>Listeye yeni okul ekle</p></div></div>
         <form id="schoolForm" class="form-grid school-form">
@@ -38,8 +54,6 @@
       </div>
     </section>
 
-    <p class="save-note" id="saveNote" role="status">Değişiklikler bu tarayıcıda otomatik kaydedilir.</p>
-
     <section class="table-section" aria-label="Okulların iş durumu">
       <div class="table-scroll">
         <table class="status-table">
@@ -56,8 +70,9 @@
       <span class="legend-divider" aria-hidden="true"></span>
       <span class="legend-item"><span class="status-symbol pending" aria-hidden="true">—</span><span>Başlamadı / Tamamlanmadı</span></span>
     </footer>
-    <p class="footnote">Sokaklar Dönüşüyor Programı · Okul İş Durumu Takip</p>
+    <p class="footnote">Sokaklar Dönüşüyor Programı · Ortak çevrim içi kayıt</p>
   </main>
-  <script src="app.js?v=20261214-7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=20261214-8"></script>
 </body>
 </html>
