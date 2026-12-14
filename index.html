@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#174f78">
   <title>Sokaklar Dönüşüyor Programı | Okul İş Takibi</title>
-  <link rel="stylesheet" href="style.css?v=20261214-9">
+  <link rel="stylesheet" href="style.css?v=20261214-10">
 </head>
 <body>
   <main class="page">
@@ -19,60 +19,63 @@
 
     <section class="auth-panel" aria-label="Yetkili girişi">
       <div class="auth-copy">
-        <strong id="authTitle">Ortak kayıt sistemi</strong>
-        <span id="authMessage">Okul ve süreç bilgileri herkese açıktır. Düzenleme yapmak için yetkili hesabınla giriş yap.</span>
+        <strong id="authTitle">Yetkili Girişi</strong>
+        <span id="authMessage">Okul takip sistemini açmak için e-posta adresin ve şifrenle giriş yap.</span>
       </div>
       <form id="authForm" class="auth-form">
         <label>E-posta<input id="emailInput" type="email" autocomplete="username" value="sinemozturk1405@gmail.com" required></label>
-        <label>Şifre<input id="passwordInput" type="password" autocomplete="current-password" placeholder="Şifre" required></label>
+        <label>Şifre<input id="passwordInput" type="password" autocomplete="current-password" placeholder="Şifreni gir" required></label>
         <button type="submit" class="login-button" id="loginButton">Giriş Yap</button>
       </form>
       <button type="button" class="logout-button" id="logoutButton" hidden>Çıkış Yap</button>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite">Giriş bilgilerini girerek devam et.</p>
     </section>
 
-    <p class="save-note" id="saveNote" role="status">Ortak veriler yükleniyor…</p>
-    <p class="setup-note" id="setupNote" hidden>Veritabanı henüz hazırlanmadı. Supabase SQL Editor bölümünde projedeki supabase-setup.sql dosyasını bir kez çalıştır.</p>
+    <section id="protectedArea" hidden>
+      <p class="save-note" id="saveNote" role="status">Ortak veriler yükleniyor…</p>
+      <p class="setup-note" id="setupNote" hidden>Veritabanı bağlantısı hazır değil. Supabase SQL Editor bölümünde supabase-setup.sql dosyasındaki güncel güvenlik kurallarının çalıştırılması gerekiyor.</p>
 
-    <section class="editor-panel" id="editorPanel" aria-label="Okul ve süreç düzenleme" hidden>
-      <div class="editor-card">
-        <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Okul Ekle</h2><p>Listeye yeni okul ekle</p></div></div>
-        <form id="schoolForm" class="form-grid school-form">
-          <label>İlçe<input id="districtInput" name="district" placeholder="Örn. OSMANGAZİ" required maxlength="60"></label>
-          <label>Okul adı<input id="schoolNameInput" name="name" placeholder="Okulun adı" required maxlength="160"></label>
-          <label>Mahalle<input id="neighborhoodInput" name="neighborhood" placeholder="Mahalle adı" required maxlength="80"></label>
-          <button type="submit" class="add-button">＋ Okul Ekle</button>
-        </form>
-      </div>
+      <section class="editor-panel" id="editorPanel" aria-label="Okul ve süreç düzenleme" hidden>
+        <div class="editor-card">
+          <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Okul Ekle</h2><p>Listeye yeni okul ekle</p></div></div>
+          <form id="schoolForm" class="form-grid school-form">
+            <label>İlçe<input id="districtInput" name="district" placeholder="Örn. OSMANGAZİ" required maxlength="60"></label>
+            <label>Okul adı<input id="schoolNameInput" name="name" placeholder="Okulun adı" required maxlength="160"></label>
+            <label>Mahalle<input id="neighborhoodInput" name="neighborhood" placeholder="Mahalle adı" required maxlength="80"></label>
+            <button type="submit" class="add-button">＋ Okul Ekle</button>
+          </form>
+        </div>
 
-      <div class="editor-card">
-        <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Süreç / Sorumlu Birim Ekle</h2><p>Yeni bir takip sütunu oluştur</p></div></div>
-        <form id="stageForm" class="form-grid stage-form">
-          <label>Süreç adı<input id="stageNameInput" name="stageName" placeholder="Örn. Trafik levhaları" required maxlength="70"></label>
-          <label>Sorumlu birim<input id="stageUnitInput" name="stageUnit" placeholder="Örn. Trafik Şube Müdürlüğü" required maxlength="90"></label>
-          <button type="submit" class="add-button">＋ Süreç Ekle</button>
-        </form>
-      </div>
+        <div class="editor-card">
+          <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Süreç / Sorumlu Birim Ekle</h2><p>Yeni bir takip sütunu oluştur</p></div></div>
+          <form id="stageForm" class="form-grid stage-form">
+            <label>Süreç adı<input id="stageNameInput" name="stageName" placeholder="Örn. Trafik levhaları" required maxlength="70"></label>
+            <label>Sorumlu birim<input id="stageUnitInput" name="stageUnit" placeholder="Örn. Trafik Şube Müdürlüğü" required maxlength="90"></label>
+            <button type="submit" class="add-button">＋ Süreç Ekle</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="table-section" aria-label="Okulların iş durumu">
+        <div class="table-scroll">
+          <table class="status-table">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="mobile-list" id="mobileList" aria-label="Mobil okul iş durumu"></div>
+      </section>
+
+      <footer class="legend">
+        <strong class="legend-title">Durum Açıklaması</strong>
+        <span class="legend-item"><span class="status-symbol complete" aria-hidden="true">✓</span><span>Tamamlandı</span></span>
+        <span class="legend-divider" aria-hidden="true"></span>
+        <span class="legend-item"><span class="status-symbol pending" aria-hidden="true">—</span><span>Başlamadı / Tamamlanmadı</span></span>
+      </footer>
+      <p class="footnote">Sokaklar Dönüşüyor Programı · Ortak çevrim içi kayıt</p>
     </section>
-
-    <section class="table-section" aria-label="Okulların iş durumu">
-      <div class="table-scroll">
-        <table class="status-table">
-          <thead id="tableHead"></thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-      <div class="mobile-list" id="mobileList" aria-label="Mobil okul iş durumu"></div>
-    </section>
-
-    <footer class="legend">
-      <strong class="legend-title">Durum Açıklaması</strong>
-      <span class="legend-item"><span class="status-symbol complete" aria-hidden="true">✓</span><span>Tamamlandı</span></span>
-      <span class="legend-divider" aria-hidden="true"></span>
-      <span class="legend-item"><span class="status-symbol pending" aria-hidden="true">—</span><span>Başlamadı / Tamamlanmadı</span></span>
-    </footer>
-    <p class="footnote">Sokaklar Dönüşüyor Programı · Ortak çevrim içi kayıt</p>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=20261214-9"></script>
+  <script src="app.js?v=20261214-10"></script>
 </body>
 </html>
