@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#174f78">
-  <title>Sokaklar Dönüşüyor Programı | Okullar – İş Durumu</title>
-  <link rel="stylesheet" href="style.css?v=20261214-3">
+  <title>Sokaklar Dönüşüyor Programı | Okul Listesi</title>
+  <link rel="stylesheet" href="style.css?v=20261214-4">
 </head>
 <body>
   <main class="page">
@@ -13,57 +13,22 @@
       <div class="school-illustration" aria-hidden="true">🏫</div>
       <div class="heading-copy">
         <p class="program-name">Sokaklar Dönüşüyor Programı</p>
-        <h1>Okullar – İş Durumu Takip Tablosu</h1>
+        <h1>Okul Listesi</h1>
       </div>
     </header>
 
-    <section class="table-section" aria-label="Okulların iş durumu">
+    <section class="table-section" aria-label="Okul ve mahalle listesi">
       <div class="table-scroll">
-        <table class="status-table">
-          <colgroup>
-            <col class="col-no"><col class="col-school"><col class="col-neighborhood">
-            <col class="col-stage"><col class="col-stage"><col class="col-stage">
-            <col class="col-stage"><col class="col-stage"><col class="col-stage">
-            <col class="col-general">
-          </colgroup>
-          <thead>
-            <tr class="group-row">
-              <th rowspan="2">S.No</th>
-              <th rowspan="2">Okul Adı</th>
-              <th rowspan="2">Mahalle</th>
-              <th colspan="6" class="process-group">Süreç / Sorumlu Birimler</th>
-              <th rowspan="2">Genel<br>Durum</th>
-            </tr>
-            <tr class="stage-head-row">
-              <th><span class="head-icon survey-icon" aria-hidden="true">⚒</span><span>Saha Ölçümü</span><small>(Harita Şb.)</small></th>
-              <th><span class="head-icon model-icon" aria-hidden="true">⬡</span><span>Model Çekimi</span><small>(CBS Md.)</small></th>
-              <th><span class="head-icon design-icon" aria-hidden="true">▤</span><span>Tasarım</span><small>(Etüt Proje /<br>Kentsel Tasarım)</small></th>
-              <th><span class="head-icon field-icon" aria-hidden="true">🚜</span><span>Saha Düzenlemesi</span><small>(Yol İşleri)</small></th>
-              <th><span class="head-icon curb-icon" aria-hidden="true">♧</span><span>Bordür /<br>Çevre Düzen.</span><small>(Kent Estetiği)</small></th>
-              <th><span class="head-icon paint-icon" aria-hidden="true">▰</span><span>Boyama /<br>Uygulama</span><small>(Park Bahçeler)</small></th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
+        <table class="school-table">
+          <colgroup><col class="col-no"><col class="col-school"><col class="col-neighborhood"></colgroup>
+          <thead><tr><th>S.No</th><th>Okul Adı</th><th>Mahalle</th></tr></thead>
+          <tbody id="schoolRows"></tbody>
         </table>
       </div>
-      <div class="mobile-list" id="mobileList" aria-label="Okul bazlı iş durumu"></div>
+      <div class="mobile-list" id="mobileSchools" aria-label="Okul ve mahalle listesi"></div>
     </section>
-
-    <section class="common-work" aria-labelledby="commonWorkTitle">
-      <div class="common-heading"><span class="common-kicker">PROGRAM GENELİ</span><h2 id="commonWorkTitle">Tüm Okulları İlgilendiren Ortak Çalışmalar</h2></div>
-      <div class="common-grid" id="commonWork"></div>
-    </section>
-
-    <footer class="legend">
-      <strong class="legend-title">Durum Açıklaması</strong>
-      <span class="legend-item"><span class="status-symbol complete" aria-hidden="true">✓</span><span>Tamamlandı</span></span>
-      <span class="legend-divider" aria-hidden="true"></span>
-      <span class="legend-item"><span class="status-symbol ongoing" aria-hidden="true">⌛</span><span>Devam Ediyor</span></span>
-      <span class="legend-divider" aria-hidden="true"></span>
-      <span class="legend-item"><span class="status-symbol pending" aria-hidden="true">—</span><span>Planlanmadı / Başlamadı</span></span>
-    </footer>
-    <p class="footnote">Sokaklar Dönüşüyor Programı · Okul İş Durumu Takip</p>
+    <p class="footnote">Sokaklar Dönüşüyor Programı · Okul Listesi</p>
   </main>
-  <script src="app.js?v=20261214-3"></script>
+  <script src="app.js?v=20261214-4"></script>
 </body>
 </html>
