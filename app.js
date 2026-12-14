@@ -130,6 +130,7 @@ async function loadSharedState(){
     else state={schools:clone(defaultSchools),stages:clone(defaultStages)};
     dbReady=true;
     updateAuthUI();
+    render();
     note("✓ Ortak veritabanına bağlandı. Değişiklikler çevrim içi eşitlenir.");
     authMessage("Giriş başarılı. Tüm okul takip alanları açıldı.");
     await attachRealtime();
