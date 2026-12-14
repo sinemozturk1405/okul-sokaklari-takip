@@ -33,13 +33,17 @@ function generalPill(school){
   return '<div class="general-pill '+school.tone+'">'+escapeHTML(school.general)+'</div>';
 }
 function renderDesktop(){
-  document.getElementById("tableBody").innerHTML=schools.map((school,index)=>{
+  const tbody=document.getElementById("tableBody");
+  if(!tbody){console.error("Takip tablosu alanı bulunamadı.");return;}
+  tbody.innerHTML=schools.map((school,index)=>{
     const cells=school.stages.map(status=>'<td class="status-cell">'+statusSymbol(status)+'</td>').join("");
     return '<tr><td>'+(index+1)+'</td><td>'+schoolTitle(school)+'</td><td>'+escapeHTML(school.neighborhood)+'</td>'+cells+'<td class="general-cell">'+generalPill(school)+'</td></tr>';
   }).join("");
 }
 function renderMobile(){
-  document.getElementById("mobileList").innerHTML=schools.map((school,index)=>{
+  const mobileList=document.getElementById("mobileList");
+  if(!mobileList){console.error("Mobil okul listesi alanı bulunamadı.");return;}
+  mobileList.innerHTML=schools.map((school,index)=>{
     const stageCards=stageDefinitions.map((stage,i)=>
       '<div class="mobile-stage">'+statusSymbol(school.stages[i])+'<div class="mobile-stage-label">'+escapeHTML(stage.label)+'<span class="mobile-stage-owner">('+escapeHTML(stage.owner)+')</span></div></div>'
     ).join("");
