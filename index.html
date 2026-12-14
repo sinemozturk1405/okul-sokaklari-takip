@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b4a">
+  <title>Sokaklar Dönüşüyor | Okul Takip</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">BB</div>
+    <div class="brand-copy">
+      <div class="eyebrow">BURSA BÜYÜKŞEHİR BELEDİYESİ</div>
+      <div class="brand-title">Sokaklar Dönüşüyor</div>
+    </div>
+    <span class="internal-tag">İç kullanım</span>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <div class="eyebrow accent">OKUL SOKAKLARI PROGRAMI</div>
+        <h1>Uygulama Takip Paneli</h1>
+        <p class="lead">Okul çevrelerinde yürütülen çalışmaların güncel durumunu tek ekrandan takip edin.</p>
+      </div>
+      <div class="updated"><span class="pulse"></span> İlk kayıt sürümü</div>
+    </section>
+
+    <section class="stats" aria-label="Genel durum">
+      <article class="stat-card"><span class="stat-label">Toplam okul</span><strong id="totalSchools">8</strong><span class="stat-note">Program kapsamındaki okullar</span></article>
+      <article class="stat-card"><span class="stat-label">Tamamlanan</span><strong id="completedCount">0</strong><span class="stat-note">Tüm aşamaları tamamlanan</span></article>
+      <article class="stat-card"><span class="stat-label">Devam eden</span><strong id="activeCount">0</strong><span class="stat-note">Çalışması başlayan</span></article>
+      <article class="stat-card"><span class="stat-label">Bilgi bekleniyor</span><strong id="pendingCount">8</strong><span class="stat-note">Durumu henüz girilmeyen</span></article>
+    </section>
+
+    <section class="toolbar">
+      <div>
+        <h2>Okul bazlı ilerleme</h2>
+        <p class="section-note">Bir okulu seçerek iş kalemlerinin durumunu görüntüleyin.</p>
+      </div>
+      <div class="filters">
+        <label class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Okul veya ilçe ara…" aria-label="Okul veya ilçe ara"></label>
+        <select id="districtFilter" aria-label="İlçeye göre filtrele"><option value="">Tüm ilçeler</option></select>
+      </div>
+    </section>
+
+    <section id="schoolList" class="school-grid" aria-live="polite"></section>
+    <p id="emptyState" class="empty-state" hidden>Aramanızla eşleşen okul bulunamadı.</p>
+
+    <footer>
+      <span>Sokaklar Dönüşüyor · Okul Takip Paneli</span>
+      <span>Veri güncelleme: proje ekibi tarafından</span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
