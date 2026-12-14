@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#174f78">
-  <title>Sokaklar Dönüşüyor Programı | Okul Listesi</title>
-  <link rel="stylesheet" href="style.css?v=20261214-4">
+  <title>Sokaklar Dönüşüyor Programı | Okul İş Takibi</title>
+  <link rel="stylesheet" href="style.css?v=20261214-5">
 </head>
 <body>
   <main class="page">
@@ -13,22 +13,51 @@
       <div class="school-illustration" aria-hidden="true">🏫</div>
       <div class="heading-copy">
         <p class="program-name">Sokaklar Dönüşüyor Programı</p>
-        <h1>Okul Listesi</h1>
+        <h1>Okullar – İş Durumu Takip Tablosu</h1>
       </div>
     </header>
 
-    <section class="table-section" aria-label="Okul ve mahalle listesi">
+    <section class="editor-panel" aria-label="Okul ve süreç düzenleme">
+      <div class="editor-card">
+        <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Okul Ekle</h2><p>Listeye yeni okul ekle</p></div></div>
+        <form id="schoolForm" class="form-grid school-form">
+          <label>İlçe<input id="districtInput" name="district" placeholder="Örn. OSMANGAZİ" required maxlength="60"></label>
+          <label>Okul adı<input id="schoolNameInput" name="name" placeholder="Okulun adı" required maxlength="160"></label>
+          <label>Mahalle<input id="neighborhoodInput" name="neighborhood" placeholder="Mahalle adı" required maxlength="80"></label>
+          <button type="submit" class="add-button">＋ Okul Ekle</button>
+        </form>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-title"><span class="plus-icon">＋</span><div><h2>Süreç / Sorumlu Birim Ekle</h2><p>Yeni bir takip sütunu oluştur</p></div></div>
+        <form id="stageForm" class="form-grid stage-form">
+          <label>Süreç adı<input id="stageNameInput" name="stageName" placeholder="Örn. Trafik levhaları" required maxlength="70"></label>
+          <label>Sorumlu birim<input id="stageUnitInput" name="stageUnit" placeholder="Örn. Trafik Şube Müdürlüğü" required maxlength="90"></label>
+          <button type="submit" class="add-button">＋ Süreç Ekle</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="save-note" id="saveNote" role="status">Değişiklikler bu tarayıcıda otomatik kaydedilir.</p>
+
+    <section class="table-section" aria-label="Okulların iş durumu">
       <div class="table-scroll">
-        <table class="school-table">
-          <colgroup><col class="col-no"><col class="col-school"><col class="col-neighborhood"></colgroup>
-          <thead><tr><th>S.No</th><th>Okul Adı</th><th>Mahalle</th></tr></thead>
-          <tbody id="schoolRows"></tbody>
+        <table class="status-table">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
         </table>
       </div>
-      <div class="mobile-list" id="mobileSchools" aria-label="Okul ve mahalle listesi"></div>
+      <div class="mobile-list" id="mobileList" aria-label="Mobil okul iş durumu"></div>
     </section>
-    <p class="footnote">Sokaklar Dönüşüyor Programı · Okul Listesi</p>
+
+    <footer class="legend">
+      <strong class="legend-title">Durum Açıklaması</strong>
+      <span class="legend-item"><span class="status-symbol complete" aria-hidden="true">✓</span><span>Tamamlandı</span></span>
+      <span class="legend-divider" aria-hidden="true"></span>
+      <span class="legend-item"><span class="status-symbol pending" aria-hidden="true">—</span><span>Başlamadı / Tamamlanmadı</span></span>
+    </footer>
+    <p class="footnote">Sokaklar Dönüşüyor Programı · Okul İş Durumu Takip</p>
   </main>
-  <script src="app.js?v=20261214-4"></script>
+  <script src="app.js?v=20261214-5"></script>
 </body>
 </html>
